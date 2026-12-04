@@ -457,11 +457,13 @@ export class GraphCanvas {
       this.waveFrame = requestAnimationFrame(loop);
     };
     this.waveFrame = requestAnimationFrame(loop);
+    this.svg?.addClass("is-waving");
   }
 
   private stopWaves(): void {
     if (this.waveFrame !== null) cancelAnimationFrame(this.waveFrame);
     this.waveFrame = null;
+    this.svg?.removeClass("is-waving");
   }
 
   private draw(): void {
