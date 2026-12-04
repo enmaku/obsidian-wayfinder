@@ -7,7 +7,6 @@
  */
 import { Menu, Platform, type App } from "obsidian";
 import {
-  forceCollide,
   forceLink,
   forceManyBody,
   forceSimulation,
@@ -36,6 +35,68 @@ interface SimNode extends SimulationNodeDatum {
   id: string;
   data: GraphNode;
   r: number;
+}
+
+interface Box {
+  l: number;
+  r: number;
+  t: number;
+  b: number;
+}
+
+/** Bounding box (relative to the node centre) covering the dot AND its label. */
+function nodeBox(node: SimNode): Box {
+  const pad = 4;
+  if (node.data.kind === "map") {
+    const title = node.data.ticket?.issue.title ?? node.data.map?.issue.title ?? "";
+    const chars = `#${node.data.number} ${title.length > 30 ? title.slice(0, 29) + "…" : title}`.length;
+    const half = (chars * 6.6) / 2 + pad;
+    return { l: -half, r: half, t: -node.r - pad, b: node.r + 22 + 6 + pad };
+  }
+  const width = `#${node.data.number}`.length * 6.2;
+  const h = Math.max(node.r, 7) + pad;
+  return { l: -node.r - pad, r: node.r + 4 + width + pad, t: -h, b: h };
+}
+
+/** Rectangular collision force so labels repel each other and other nodes. */
+function boxCollide(): ((alpha: number) => void) & { initialize: (nodes: SimNode[]) => void } {
+  let nodes: SimNode[] = [];
+  let boxes: Box[] = [];
+  const force = (alpha: number): void => {
+    boxes = nodes.map(nodeBox);
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i]!;
+        const b = nodes[j]!;
+        const ba = boxes[i]!;
+        const bb = boxes[j]!;
+        const ax = (a.x ?? 0), ay = (a.y ?? 0), bx = (b.x ?? 0), by = (b.y ?? 0);
+        const ox = Math.min(ax + ba.r, bx + bb.r) - Math.max(ax + ba.l, bx + bb.l);
+        const oy = Math.min(ay + ba.b, by + bb.b) - Math.max(ay + ba.t, by + bb.t);
+        if (ox <= 0 || oy <= 0) continue;
+        const aFixed = a.fx != null;
+        const bFixed = b.fx != null;
+        if (aFixed && bFixed) continue;
+        const share = aFixed || bFixed ? 1 : 0.5;
+        const k = Math.max(0.3, alpha) * 0.9;
+        if (ox < oy) {
+          const dir = (ax + (ba.l + ba.r) / 2) <= (bx + (bb.l + bb.r) / 2) ? -1 : 1;
+          const push = ox * share * k;
+          if (!aFixed) a.vx = (a.vx ?? 0) + dir * push;
+          if (!bFixed) b.vx = (b.vx ?? 0) - dir * push;
+        } else {
+          const dir = (ay + (ba.t + ba.b) / 2) <= (by + (bb.t + bb.b) / 2) ? -1 : 1;
+          const push = oy * share * k;
+          if (!aFixed) a.vy = (a.vy ?? 0) + dir * push;
+          if (!bFixed) b.vy = (b.vy ?? 0) - dir * push;
+        }
+      }
+    }
+  };
+  force.initialize = (n: SimNode[]): void => {
+    nodes = n;
+  };
+  return force;
 }
 
 interface SimLink extends SimulationLinkDatum<SimNode> {
@@ -221,7 +282,7 @@ export class GraphCanvas {
       .force("charge", forceManyBody<SimNode>().strength(charge).distanceMax(600))
       .force(
         "collide",
-        forceCollide<SimNode>((node) => node.r + (node.data.kind === "map" ? 24 : 9)),
+        boxCollide(),
       )
       // Only maps and orphans are held near the origin; tickets have no gravity.
       .force("x", forceX<SimNode>(0).strength(hold))
