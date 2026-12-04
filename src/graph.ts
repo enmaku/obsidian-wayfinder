@@ -97,6 +97,39 @@ function boxCollide(): ((alpha: number) => void) & { initialize: (nodes: SimNode
   return force;
 }
 
+/**
+ * Radial layering: each ticket is pulled to a ring around its map hub whose
+ * radius grows with its dependency layer, so blockers sit inside what they
+ * block and chains fan outward instead of folding back through the hub.
+ */
+function radialLayers(byId: () => Map<string, SimNode>): ((alpha: number) => void) & {
+  initialize: (nodes: SimNode[]) => void;
+} {
+  let nodes: SimNode[] = [];
+  const force = (alpha: number): void => {
+    const all = byId();
+    for (const node of nodes) {
+      const { data } = node;
+      if (data.kind !== "ticket" || !data.ticket || data.mapId === null) continue;
+      const hub = all.get(data.mapId);
+      if (!hub) continue;
+      const hx = hub.x ?? 0;
+      const hy = hub.y ?? 0;
+      const dx = (node.x ?? 0) - hx;
+      const dy = (node.y ?? 0) - hy;
+      const dist = Math.hypot(dx, dy) || 1;
+      const target = 110 + data.ticket.layer * 85;
+      const pull = (target - dist) * 0.12 * alpha;
+      node.vx = (node.vx ?? 0) + (dx / dist) * pull;
+      node.vy = (node.vy ?? 0) + (dy / dist) * pull;
+    }
+  };
+  force.initialize = (n: SimNode[]): void => {
+    nodes = n;
+  };
+  return force;
+}
+
 interface SimLink extends SimulationLinkDatum<SimNode> {
   data: GraphLink;
 }
@@ -275,8 +308,9 @@ export class GraphCanvas {
         "link",
         forceLink<SimNode, SimLink>(this.links)
           .id((node) => node.id)
-          .distance((link) => (link.data.kind === "root" ? 70 : 46)),
+          .distance((link) => (link.data.kind === "root" ? 70 : 60)),
       )
+      .force("radial", radialLayers(() => this.simNodes))
       .force("charge", forceManyBody<SimNode>().strength(charge).distanceMax(600))
       .force(
         "collide",
