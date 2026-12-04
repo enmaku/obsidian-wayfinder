@@ -23,6 +23,7 @@ import { TicketModal } from "./modal";
 import type { MapTree, Ticket } from "./model";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+const WAVE_AMP = 1.6;
 const R_MAP = 20;
 const R_OPEN = 9;
 const R_CLOSED = 5;
@@ -155,6 +156,8 @@ interface Gesture {
 
 export class GraphCanvas {
   private simNodes = new Map<string, SimNode>();
+  private waveTime = 0;
+  private waveFrame: number | null = null;
   private pinned = new Set<string>();
   private sim: Simulation<SimNode, SimLink> = forceSimulation<SimNode, SimLink>()
     .stop()
@@ -193,6 +196,7 @@ export class GraphCanvas {
 
     this.reconcile(graph);
     this.buildDom(host, graph);
+    this.startWaves();
 
     if (firstLayout) {
       // Pre-settle so the first paint is already close to its final shape,
@@ -209,6 +213,7 @@ export class GraphCanvas {
   }
 
   destroy(): void {
+    this.stopWaves();
     this.sim.stop();
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
@@ -427,19 +432,49 @@ export class GraphCanvas {
     return g;
   }
 
+  /** Visual-only "liquid" offset: slow travelling waves; the simulation never sees it. */
+  private wobble(node: SimNode): [number, number] {
+    const x = node.x ?? 0;
+    const y = node.y ?? 0;
+    const t = this.waveTime;
+    const a = x * 0.011 + y * 0.007 - t * 0.9;
+    const b = y * 0.013 - x * 0.006 - t * 0.65;
+    return [WAVE_AMP * (Math.sin(a) + 0.5 * Math.sin(b + 1.7)), WAVE_AMP * (Math.cos(b) + 0.5 * Math.cos(a + 0.9))];
+  }
+
+  private startWaves(): void {
+    this.stopWaves();
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const loop = (ms: number): void => {
+      this.waveTime = ms / 1000;
+      this.draw();
+      this.waveFrame = requestAnimationFrame(loop);
+    };
+    this.waveFrame = requestAnimationFrame(loop);
+  }
+
+  private stopWaves(): void {
+    if (this.waveFrame !== null) cancelAnimationFrame(this.waveFrame);
+    this.waveFrame = null;
+  }
+
   private draw(): void {
     for (const [id, el] of this.nodeEls) {
       const node = this.simNodes.get(id);
-      if (node) el.setAttr("transform", `translate(${round(node.x)},${round(node.y)})`);
+      if (!node) continue;
+      const [ox, oy] = this.wobble(node);
+      el.setAttr("transform", `translate(${round((node.x ?? 0) + ox)},${round((node.y ?? 0) + oy)})`);
     }
     for (const { link, el } of this.edgeEls) {
       const source = link.source as SimNode;
       const target = link.target as SimNode;
       if (typeof source !== "object" || typeof target !== "object") continue;
-      el.setAttr("x1", String(round(source.x)));
-      el.setAttr("y1", String(round(source.y)));
-      el.setAttr("x2", String(round(target.x)));
-      el.setAttr("y2", String(round(target.y)));
+      const [sx, sy] = this.wobble(source);
+      const [tx, ty] = this.wobble(target);
+      el.setAttr("x1", String(round((source.x ?? 0) + sx)));
+      el.setAttr("y1", String(round((source.y ?? 0) + sy)));
+      el.setAttr("x2", String(round((target.x ?? 0) + tx)));
+      el.setAttr("y2", String(round((target.y ?? 0) + ty)));
     }
   }
 
