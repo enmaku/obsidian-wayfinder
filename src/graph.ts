@@ -48,9 +48,7 @@ interface Box {
 function nodeBox(node: SimNode): Box {
   const pad = 4;
   if (node.data.kind === "map") {
-    const title = node.data.ticket?.issue.title ?? node.data.map?.issue.title ?? "";
-    const chars = `#${node.data.number} ${title.length > 30 ? title.slice(0, 29) + "…" : title}`.length;
-    const half = (chars * 6.6) / 2 + pad;
+    const half = (`#${node.data.number}`.length * 6.6) / 2 + pad;
     return { l: -half, r: half, t: -node.r - pad, b: node.r + 22 + 6 + pad };
   }
   const width = `#${node.data.number}`.length * 6.2;
@@ -335,6 +333,7 @@ export class GraphCanvas {
     if (data.kind === "map") classes.push("wf-gnode-map");
     if (data.closed) classes.push("wf-gnode-closed");
     if (ticket?.frontier) classes.push("wf-gnode-frontier");
+    if (!data.closed) classes.push("wf-gnode-open");
     if (ticket && !data.closed && (ticket.openBlockers.length > 0 || ticket.unverified)) {
       classes.push("wf-gnode-blocked");
     }
@@ -368,8 +367,7 @@ export class GraphCanvas {
 
     const label = svgEl(g, "text", "wf-gnode-label");
     if (data.kind === "map") {
-      const title = data.map?.issue.title ?? "";
-      label.textContent = `#${data.number} ${title.length > 30 ? `${title.slice(0, 29)}…` : title}`;
+      label.textContent = `#${data.number}`;
       label.setAttr("text-anchor", "middle");
       label.setAttr("y", String(node.r + 22));
     } else {
