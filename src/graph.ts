@@ -304,7 +304,7 @@ export class GraphCanvas {
 
     this.links = graph.links.map((data) => ({ data, source: data.source, target: data.target }));
     const charge = (node: SimNode): number =>
-      node.data.kind === "map" ? -900 : node.data.closed ? -60 : -150;
+      node.data.kind === "map" ? -1400 : node.data.closed ? -160 : -340;
     const hold = (node: SimNode): number =>
       node.data.kind === "map" ? 0.06 : node.data.mapId === null ? 0.03 : 0;
     this.sim
@@ -316,7 +316,7 @@ export class GraphCanvas {
           .distance((link) => (link.data.kind === "root" ? 70 : 60)),
       )
       .force("radial", radialLayers(() => this.simNodes))
-      .force("charge", forceManyBody<SimNode>().strength(charge).distanceMax(600))
+      .force("charge", forceManyBody<SimNode>().strength(charge).distanceMax(900))
       .force(
         "collide",
         boxCollide(),
