@@ -1,5 +1,15 @@
 # Wayfinder Maps for Obsidian
 
+> **Personal fork** (`wayfinder-maps-custom`, version `1.1.0-custom.N`) of
+> [ocuclaw/obsidian-wayfinder](https://github.com/ocuclaw/obsidian-wayfinder) by Matthew Ford,
+> MIT-licensed. It adds a force-directed **Dependency graph** mode (default on desktop). Each map
+> is a hub, its tickets are colour-coded circles, and dashed links mean the blocker is still open.
+> Hover shows the ticket summary, click opens the detail modal, and right-click gives
+> copy/open/unpin. Drag a node to pin it, drag the background to pan, and scroll to zoom.
+> Hybrid mode is the graph plus the actionability list. Deploy with `npm run deploy`, which
+> installs into `<vault>/.obsidian/plugins/wayfinder-maps-custom`. `upstream` tracks the original
+> repo; fork work lives on the `custom` branch.
+
 Visualizes wayfinder maps from a GitHub repo's issues inside Obsidian: each `wayfinder:map` issue renders as a head card with its tickets arranged in a **dependency-layered tree** below it, drawn from GitHub's native issue-dependency (blocked-by) edges.
 
 The wayfinder skill and methodology this plugin visualizes — maps, tickets, frontier, AFK/HITL delegation — come from [Matt Pocock's skills repo](https://github.com/mattpocock/skills); this plugin just draws what that workflow puts in your issues. Plugin 1.x is aligned to the v1.1.0 skills release.
