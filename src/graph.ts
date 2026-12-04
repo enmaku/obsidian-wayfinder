@@ -263,7 +263,7 @@ export class GraphCanvas {
 
     const mapNodes = graph.nodes.filter((node) => node.kind === "map");
     const singleMap = mapNodes.length === 1;
-    const spread = 260 * Math.sqrt(mapNodes.length);
+    const spread = 150 * Math.sqrt(mapNodes.length);
 
     // Maps first so their tickets can be seeded around them.
     const ordered = [...mapNodes, ...graph.nodes.filter((node) => node.kind !== "map")];
@@ -305,7 +305,7 @@ export class GraphCanvas {
     this.links = graph.links.map((data) => ({ data, source: data.source, target: data.target }));
     const charge = (): number => -340;
     const hold = (node: SimNode): number =>
-      node.data.kind === "map" ? 0.06 : node.data.mapId === null ? 0.03 : 0;
+      node.data.kind === "map" ? 0.16 : node.data.mapId === null ? 0.03 : 0;
     this.sim
       .nodes([...next.values()])
       .force(
@@ -315,7 +315,7 @@ export class GraphCanvas {
           .distance((link) => (link.data.kind === "root" ? 70 : 60)),
       )
       .force("radial", radialLayers(() => this.simNodes))
-      .force("charge", forceManyBody<SimNode>().strength(charge).distanceMax(900))
+      .force("charge", forceManyBody<SimNode>().strength(charge).distanceMax(450))
       .force(
         "collide",
         boxCollide(),
