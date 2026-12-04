@@ -370,10 +370,10 @@ body.theme-light .wayfinder-view {
 
 /* edges: dashed = blocker still open, solid = satisfied */
 .wf-gedge { stroke-width: 1.2; fill: none; }
-.wf-gedge-open { stroke: var(--text-faint); }
-.wf-gedge-closed { stroke: var(--background-modifier-border); }
+.wf-gedge-open { stroke: var(--text-muted); }
+.wf-gedge-closed { stroke: var(--text-faint); }
 .wf-gedge-frontier { stroke: var(--wf-grilling); stroke-width: 1.6; }
-.wf-gedge-root { stroke: var(--background-modifier-border-hover, var(--background-modifier-border)); stroke-width: 0.9; }
+.wf-gedge-root { stroke: var(--text-faint); stroke-width: 1; }
 .wf-gedge-blocking { stroke-dasharray: 4 3; }
 
 /* nodes: fill = type colour (--tc from .wf-t-*) */
@@ -389,8 +389,8 @@ body.theme-light .wayfinder-view {
 .wf-gnode-map .wf-gnode-label {
   font-family: var(--font-interface); font-size: 11px; font-weight: 600; fill: var(--text-normal);
 }
-.wf-gnode-closed { opacity: 0.5; }
-.wf-gnode-closed .wf-gnode-label { fill: var(--text-faint); }
+.wf-gnode-closed { opacity: 0.7; }
+.wf-gnode-closed .wf-gnode-label { fill: var(--text-muted); }
 .wf-gnode-track { fill: none; stroke: var(--background-modifier-border); stroke-width: 3; }
 .wf-gnode-progress { fill: none; stroke: var(--wf-map); stroke-width: 3; stroke-linecap: round; }
 .wf-gnode-halo { fill: none; stroke: none; }
