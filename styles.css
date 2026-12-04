@@ -70,6 +70,10 @@ body.theme-light .wayfinder-view {
   margin-left: auto; display: inline-flex; align-items: center; gap: 0.5rem;
   font-size: 0.75em; color: var(--text-faint);
 }
+/* Desktop: controls get their own left-aligned row under the chips; the sync text
+   goes last so its changing length never shifts the buttons. */
+body:not(.is-mobile) .wf-tally-right { flex-basis: 100%; margin-left: 0; flex-wrap: wrap; }
+body:not(.is-mobile) .wf-tally-right .wf-sync-status { order: 1; }
 .wf-refresh-now.is-syncing { color: var(--text-accent); }
 .wf-refresh {
   display: inline-flex; align-items: center; padding: 0.25rem 0.4rem;
