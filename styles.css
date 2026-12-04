@@ -394,8 +394,8 @@ body.theme-light .wayfinder-view {
 .wf-gnode-track { fill: none; stroke: var(--background-modifier-border); stroke-width: 3; }
 .wf-gnode-progress { fill: none; stroke: var(--wf-map); stroke-width: 3; stroke-linecap: round; }
 .wf-gnode-halo { fill: none; stroke: none; }
-.wf-gnode-open .wf-gnode-dot { filter: drop-shadow(0 0 4px var(--tc)); }
-.wf-gnode-map.wf-gnode-open .wf-gnode-dot { filter: drop-shadow(0 0 6px var(--wf-map)); }
+.wf-gnode-open .wf-gnode-dot { filter: drop-shadow(0 0 5px var(--tc)) drop-shadow(0 0 11px var(--tc)); }
+.wf-gnode-map.wf-gnode-open .wf-gnode-dot { filter: drop-shadow(0 0 8px var(--wf-map)) drop-shadow(0 0 18px var(--wf-map)); }
 .wf-gnode-frontier .wf-gnode-halo {
   stroke: var(--tc); stroke-width: 2.5;
   filter: drop-shadow(0 0 8px var(--tc)) drop-shadow(0 0 16px var(--tc));
