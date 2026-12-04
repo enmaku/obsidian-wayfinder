@@ -116,6 +116,8 @@ export class WayfinderView extends ItemView {
   private edgeRaf = 0;
   /** updated_at per issue as of the previous render — drives change flashes. */
   private prevUpdated: Map<string, string> | null = null;
+  /** Takeable (frontier) tickets as of the previous render — drives claim pulses. */
+  private prevFrontier: Set<string> | null = null;
 
   async onOpen(): Promise<void> {
     if (!Platform.isMobile && window.localStorage.getItem(GRAPH_DEFAULT_KEY) === null) {
@@ -443,7 +445,7 @@ export class WayfinderView extends ItemView {
     if (graphMode) {
       this.renderGraph(root, visibleModel, sideScrollTop);
       if (this.selectionMode) this.renderSelectBar(root, visibleModel);
-      this.rememberUpdated();
+      this.rememberUpdated(model);
       return;
     }
     const zoomWrap = root.createDiv({ cls: "wf-zoom" });
@@ -465,12 +467,17 @@ export class WayfinderView extends ItemView {
       const scrollLeft = mapScrollLeft.get(scroller.dataset.mapKey ?? "");
       if (scrollLeft !== undefined) scroller.scrollLeft = scrollLeft;
     }
-    this.rememberUpdated();
+    this.rememberUpdated(model);
     // Edges need final geometry — draw after layout settles.
     this.scheduleEdges();
   }
 
-  private rememberUpdated(): void {
+  private rememberUpdated(model: Model): void {
+    this.prevFrontier = new Set(
+      [...model.maps.flatMap((map) => map.tickets), ...model.orphans]
+        .filter((ticket) => ticket.frontier)
+        .map((ticket) => issueKey(ticket.repo, ticket.issue.number)),
+    );
     this.prevUpdated = new Map(
       this.shownRepos.flatMap((repo) =>
         (this.plugin.snapshots[repo]?.issues ?? []).map((issue) => [
@@ -517,6 +524,10 @@ export class WayfinderView extends ItemView {
         const issue = node.ticket ? node.ticket.issue : node.map?.issue;
         return issue ? this.changedSinceLastRender(node.repo, issue) : false;
       },
+      claimedSinceLastRender: (ticket) =>
+        ticket.issue.state === "open" &&
+        ticket.issue.assignees.length > 0 &&
+        (this.prevFrontier?.has(issueKey(ticket.repo, ticket.issue.number)) ?? false),
       select: (ticket) => this.toggleTicketSelection(ticket),
     });
   }
