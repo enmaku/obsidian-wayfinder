@@ -303,8 +303,7 @@ export class GraphCanvas {
     this.simNodes = next;
 
     this.links = graph.links.map((data) => ({ data, source: data.source, target: data.target }));
-    const charge = (node: SimNode): number =>
-      node.data.kind === "map" ? -1400 : node.data.closed ? -160 : -340;
+    const charge = (): number => -340;
     const hold = (node: SimNode): number =>
       node.data.kind === "map" ? 0.06 : node.data.mapId === null ? 0.03 : 0;
     this.sim
